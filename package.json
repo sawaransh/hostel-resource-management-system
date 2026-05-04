@@ -1,0 +1,10 @@
+{
+  "name": "hostel-resource-management-system",
+  "version": "1.0.0",
+  "description": "Smart Hostel Resource Management System — UCS310 DBMS Project",
+  "scripts": {
+    "setup": "cd backend && npm install --ignore-scripts && node --experimental-sqlite seed.js",
+    "start": "cd backend && node --experimental-sqlite server.js",
+    "dev":   "cd backend && node --experimental-sqlite --watch server.js"
+  }
+}

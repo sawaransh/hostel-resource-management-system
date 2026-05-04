@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hostel RMS — Smart Resource Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variables ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0c10;
+      --surface:   #111318;
+      --surface2:  #181c24;
+      --border:    #232730;
+      --accent:    #00e5a0;
+      --accent2:   #0077ff;
+      --warn:      #ff6b35;
+      --text:      #e8eaf0;
+      --muted:     #6b7280;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --radius:    10px;
+      --transition: 0.2s ease;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────────────────────── */
+    #sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 220px; height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 0 20px;
+      z-index: 100;
+    }
+
+    .logo {
+      padding: 0 22px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-mark {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    nav {
+      flex: 1;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+      border-left: 3px solid transparent;
+      font-family: var(--font-mono);
+    }
+
+    .nav-item:hover { color: var(--text); background: var(--surface2); }
+
+    .nav-item.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(0,229,160,0.06);
+    }
+
+    .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      margin-left: auto;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .sidebar-footer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── Main Content ───────────────────────────────────────────────────── */
+    #main {
+      margin-left: 220px;
+      min-height: 100vh;
+      padding: 32px 36px;
+    }
+
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Page Header ────────────────────────────────────────────────────── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .page-title span { color: var(--accent); }
+
+    .breadcrumb {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ── Stat Cards ─────────────────────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .stat-card.warn::before { background: var(--warn); }
+    .stat-card.blue::before { background: var(--accent2); }
+
+    .stat-card:hover { border-color: #333; transform: translateY(-2px); }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-family: var(--font-head);
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      margin: 6px 0 2px;
+    }
+
+    .stat-card.warn .stat-value { color: var(--warn); }
+    .stat-card.blue .stat-value { color: var(--accent2); }
+
+    .stat-sub { font-size: 11px; color: var(--muted); }
+
+    /* ── Tables ─────────────────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      font-weight: 400;
+    }
+
+    td {
+      padding: 12px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #1a1e26;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+
+    /* ── Badges ─────────────────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-green  { background: rgba(0,229,160,0.12); color: var(--accent); }
+    .badge-red    { background: rgba(255,107,53,0.12); color: var(--warn); }
+    .badge-blue   { background: rgba(0,119,255,0.12); color: var(--accent2); }
+    .badge-gray   { background: rgba(107,114,128,0.15); color: var(--muted); }
+
+    /* ── Buttons ─────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-primary:hover { background: #00ffb3; }
+
+    .btn-danger {
+      background: rgba(255,107,53,0.12);
+      color: var(--warn);
+      border: 1px solid rgba(255,107,53,0.2);
+    }
+    .btn-danger:hover { background: rgba(255,107,53,0.2); }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+    /* ── Forms ──────────────────────────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+    label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      transition: var(--transition);
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,229,160,0.1);
+    }
+
+    select option { background: #181c24; }
+
+    /* ── Form Card ─────────────────────────────────────────────────────── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .form-card-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Toast ──────────────────────────────────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 13px;
+      min-width: 260px;
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast.error { border-left-color: var(--warn); }
+
+    @keyframes slideIn {
+      from { transform: translateX(40px); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ── Login Screen ───────────────────────────────────────────────────── */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .login-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 40px;
+      width: 380px;
+      text-align: center;
+    }
+
+    .login-logo {
+      font-family: var(--font-head);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 36px;
+      letter-spacing: 1px;
+    }
+
+    .login-box .form-group { text-align: left; margin-bottom: 14px; }
+    .login-btn { width: 100%; padding: 12px; margin-top: 8px; font-size: 14px; }
+
+    /* ── Resource Availability Dots ─────────────────────────────────────── */
+    .avail-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .dot-green  { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+    .dot-red    { background: var(--warn); }
+    .dot-gray   { background: var(--muted); }
+
+    /* ── Chart Bar ──────────────────────────────────────────────────────── */
+    .bar-chart { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+
+    .bar-row { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+
+    .bar-label { width: 140px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.8s ease;
+    }
+
+    .bar-val { width: 30px; text-align: right; color: var(--text); }
+
+    /* ── Empty state ────────────────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .empty-state .emoji { font-size: 36px; margin-bottom: 12px; display: block; }
+
+    /* ── Responsive ──────────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      #sidebar { width: 60px; }
+      #sidebar .logo-sub, #sidebar .nav-item span, #sidebar .sidebar-footer { display: none; }
+      #main { margin-left: 60px; padding: 20px 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Login Screen ──────────────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">HRMS</div>
+    <div class="login-sub">HOSTEL RESOURCE MANAGEMENT SYSTEM</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input id="login-user" type="text" placeholder="admin1" value="admin1" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input id="login-pass" type="password" placeholder="••••••••" value="pass123" />
+    </div>
+    <button class="btn btn-primary login-btn" onclick="doLogin()">→ Sign In</button>
+    <p style="font-size:11px;color:var(--muted);margin-top:20px;">Default: admin1 / pass123</p>
+  </div>
+</div>
+
+<!-- ── Sidebar ───────────────────────────────────────────────────────────── -->
+<div id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">HRMS</div>
+    <div class="logo-sub">Hostel RMS</div>
+  </div>
+  <nav>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">◈</span>
+      <span>Dashboard</span>
+      <span class="status-dot"></span>
+    </div>
+    <div class="nav-item" onclick="showPage('resources')">
+      <span class="nav-icon">⬡</span>
+      <span>Resources</span>
+    </div>
+    <div class="nav-item" onclick="showPage('students')">
+      <span class="nav-icon">◉</span>
+      <span>Students</span>
+    </div>
+    <div class="nav-item" onclick="showPage('bookings')">
+      <span class="nav-icon">▣</span>
+      <span>Bookings</span>
+    </div>
+    <div class="nav-item" onclick="showPage('logs')">
+      <span class="nav-icon">≡</span>
+      <span>Usage Logs</span>
+    </div>
+    <div class="nav-item" onclick="showPage('analytics')">
+      <span class="nav-icon">◬</span>
+      <span>Analytics</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    UCS310 · Group 2P13<br />
+    <span id="sidebar-user" style="color:var(--accent)">—</span>
+  </div>
+</div>
+
+<!-- ── Main Content ──────────────────────────────────────────────────────── -->
+<div id="main">
+
+  <!-- Dashboard -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Live <span>Dashboard</span></div>
+        <div class="breadcrumb">System Overview</div>
+      </div>
+      <button class="btn btn-ghost" onclick="loadAll()">↺ Refresh</button>
+    </div>
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card"><div class="stat-label">Students</div><div class="stat-value" id="st-students">—</div><div class="stat-sub">registered</div></div>
+      <div class="stat-card blue"><div class="stat-label">Resources</div><div class="stat-value" id="st-resources">—</div><div class="stat-sub">total</div></div>
+      <div class="stat-card"><div class="stat-label">Available</div><div class="stat-value" id="st-available">—</div><div class="stat-sub">right now</div></div>
+      <div class="stat-card warn"><div class="stat-label">Active Bookings</div><div class="stat-value" id="st-active">—</div><div class="stat-sub">in use</div></div>
+      <div class="stat-card blue"><div class="stat-label">Total Bookings</div><div class="stat-value" id="st-total">—</div><div class="stat-sub">all time</div></div>
+      <div class="stat-card warn"><div class="stat-label">Fines Collected</div><div class="stat-value" id="st-fines">—</div><div class="stat-sub">₹ total</div></div>
+    </div>
+
+    <!-- Active Bookings table on dashboard -->
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="table-title">Active Bookings</div>
+        <span class="badge badge-green" id="active-count">0 active</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Student</th><th>Resource</th>
+            <th>Started</th><th>Expected End</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="active-bookings-body">
+          <tr><td colspan="6"><div class="empty-state"><span class="emoji">📋</span>No active bookings</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Resources -->
+  <div id="page-resources" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Hostel <span>Resources</span></div>
+        <div class="breadcrumb">Manage shared resources</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title">+ Add New Resource</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Resource ID</label><input id="res-id" type="number" placeholder="9" /></div>
+        <div class="form-group"><label>Resource Name</label><input id="res-name" placeholder="Washing Machine 3" /></div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="res-cat">
+            <option>Appliance</option><option>Room</option>
+            <option>Sports</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Max Usage (mins)</label><input id="res-limit" type="number" placeholder="60" /></div>
+      </div>
+      <button class="btn btn-primary" onclick="addResource()">+ Add Resource</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="table-title">All Resources</div>
+        <button class="btn btn-ghost btn-sm" onclick="loadResources()">↺</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Category</th><th>Status</th><th>Max Limit</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="resources-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Students -->
+  <div id="page-students" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Student <span>Registry</span></div>
+        <div class="breadcrumb">Manage hostel residents</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title">+ Register Student</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Student ID</label><input id="stu-id" type="number" placeholder="5" /></div>
+        <div class="form-group"><label>Full Name</label><input id="stu-name" placeholder="Ananya Gupta" /></div>
+        <div class="form-group"><label>Hostel Block</label><input id="stu-block" placeholder="D" maxlength="5" /></div>
+        <div class="form-group"><label>Room No.</label><input id="stu-room" placeholder="412" /></div>
+        <div class="form-group"><label>Phone No.</label><input id="stu-phone" placeholder="9876543210" /></div>
+      </div>
+      <button class="btn btn-primary" onclick="addStudent()">+ Register</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="table-title">All Students</div>
+        <button class="btn btn-ghost btn-sm" onclick="loadStudents()">↺</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Block</th><th>Room</th><th>Phone</th><th>Penalty Due</th><th>Action</th></tr>
+        </thead>
+        <tbody id="students-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Bookings -->
+  <div id="page-bookings" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Resource <span>Bookings</span></div>
+        <div class="breadcrumb">Book &amp; release resources</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title">+ New Booking</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Student</label>
+          <select id="bk-student"></select>
+        </div>
+        <div class="form-group">
+          <label>Resource</label>
+          <select id="bk-resource"></select>
+        </div>
+        <div class="form-group"><label>Start Time</label><input id="bk-start" type="datetime-local" /></div>
+        <div class="form-group"><label>Expected End</label><input id="bk-end" type="datetime-local" /></div>
+      </div>
+      <button class="btn btn-primary" onclick="createBooking()">→ Book Resource</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="table-title">All Bookings</div>
+        <button class="btn btn-ghost btn-sm" onclick="loadBookings()">↺</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Student</th><th>Resource</th><th>Status</th><th>Start</th><th>Expected End</th><th>Duration</th><th>Action</th></tr>
+        </thead>
+        <tbody id="bookings-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Logs -->
+  <div id="page-logs" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Usage <span>Logs</span></div>
+        <div class="breadcrumb">Complete audit trail</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="loadLogs()">↺ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Log ID</th><th>Booking</th><th>Student</th><th>Resource</th><th>Duration (mins)</th><th>Fine (₹)</th></tr>
+        </thead>
+        <tbody id="logs-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Analytics -->
+  <div id="page-analytics" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">System <span>Analytics</span></div>
+        <div class="breadcrumb">Usage insights &amp; reports</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="loadAnalytics()">↺ Refresh</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">Resource Usage Count</div></div>
+        <div class="bar-chart" id="usage-chart"></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">Students with Penalties</div></div>
+        <table>
+          <thead><tr><th>Name</th><th>Block</th><th>Room</th><th>Penalty ₹</th></tr></thead>
+          <tbody id="penalty-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ── Toast Container ───────────────────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<script>
+/* ─── Config ──────────────────────────────────────────────────────────────── */
+const API = window.location.origin; // same-origin (Express serves frontend)
+let currentAdmin = null;
+
+/* ─── Login ───────────────────────────────────────────────────────────────── */
+async function doLogin() {
+  const username = document.getElementById('login-user').value;
+  const password = document.getElementById('login-pass').value;
+  try {
+    const res  = await fetch(`${API}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error, true); return; }
+    currentAdmin = data.admin;
+    document.getElementById('sidebar-user').textContent = username;
+    document.getElementById('login-screen').style.display = 'none';
+    loadAll();
+    toast(`Welcome, ${username}!`);
+  } catch(e) {
+    toast('Cannot connect to server. Is it running?', true);
+  }
+}
+
+/* ─── Navigation ──────────────────────────────────────────────────────────── */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+
+  // Lazy load on tab switch
+  const loaders = { dashboard: loadDashboard, resources: loadResources,
+    students: loadStudents, bookings: loadBookingsPage,
+    logs: loadLogs, analytics: loadAnalytics };
+  if (loaders[name]) loaders[name]();
+}
+
+/* ─── Load All ────────────────────────────────────────────────────────────── */
+function loadAll() {
+  loadDashboard();
+}
+
+/* ─── DASHBOARD ───────────────────────────────────────────────────────────── */
+async function loadDashboard() {
+  const [analytics, active] = await Promise.all([
+    apiFetch('/api/analytics'),
+    apiFetch('/api/bookings/active')
+  ]);
+
+  if (analytics) {
+    const s = analytics.stats;
+    document.getElementById('st-students').textContent  = s.total_students;
+    document.getElementById('st-resources').textContent = s.total_resources;
+    document.getElementById('st-available').textContent = s.available_resources;
+    document.getElementById('st-active').textContent    = s.active_bookings;
+    document.getElementById('st-total').textContent     = s.total_bookings;
+    document.getElementById('st-fines').textContent     = `₹${Number(s.total_fines_collected).toFixed(0)}`;
+  }
+
+  if (active) {
+    document.getElementById('active-count').textContent = `${active.length} active`;
+    const tbody = document.getElementById('active-bookings-body');
+    if (active.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="emoji">✓</span>No active bookings right now</div></td></tr>`;
+    } else {
+      tbody.innerHTML = active.map(b => `
+        <tr>
+          <td><span class="badge badge-gray">#${b.booking_id}</span></td>
+          <td>${b.student_name}</td>
+          <td>${b.resource_name}</td>
+          <td style="color:var(--muted)">${fmtTime(b.start_time)}</td>
+          <td style="color:var(--warn)">${fmtTime(b.expected_end_time)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="releaseBooking(${b.booking_id})">Release</button></td>
+        </tr>
+      `).join('');
+    }
+  }
+}
+
+/* ─── RESOURCES ───────────────────────────────────────────────────────────── */
+async function loadResources() {
+  const data = await apiFetch('/api/resources');
+  if (!data) return;
+  const tbody = document.getElementById('resources-body');
+  tbody.innerHTML = data.map(r => `
+    <tr>
+      <td style="color:var(--muted)">${r.resource_id}</td>
+      <td><strong>${r.resource_name}</strong></td>
+      <td><span class="badge badge-blue">${r.category}</span></td>
+      <td>
+        <span class="avail-dot ${r.status==='Available'?'dot-green':r.status==='InUse'?'dot-red':'dot-gray'}"></span>
+        ${r.status}
+      </td>
+      <td>${r.maxuse_limit} min</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteResource(${r.resource_id})">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function addResource() {
+  const body = {
+    resource_id:   document.getElementById('res-id').value,
+    resource_name: document.getElementById('res-name').value,
+    category:      document.getElementById('res-cat').value,
+    maxuse_limit:  document.getElementById('res-limit').value
+  };
+  const res = await apiFetch('/api/resources', 'POST', body);
+  if (res) { toast('Resource added!'); loadResources(); }
+}
+
+async function deleteResource(id) {
+  if (!confirm('Delete this resource?')) return;
+  const res = await apiFetch(`/api/resources/${id}`, 'DELETE');
+  if (res) { toast('Resource removed'); loadResources(); }
+}
+
+/* ─── STUDENTS ────────────────────────────────────────────────────────────── */
+async function loadStudents() {
+  const data = await apiFetch('/api/students');
+  if (!data) return;
+  const tbody = document.getElementById('students-body');
+  tbody.innerHTML = data.map(s => `
+    <tr>
+      <td style="color:var(--muted)">${s.student_id}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.hostel_block}</td>
+      <td>${s.room_no}</td>
+      <td style="color:var(--muted)">${s.phone_no}</td>
+      <td>
+        ${s.penalty_due > 0
+          ? `<span class="badge badge-red">₹${s.penalty_due.toFixed(0)}</span>`
+          : `<span class="badge badge-green">₹0</span>`}
+      </td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.student_id})">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function addStudent() {
+  const body = {
+    student_id:   document.getElementById('stu-id').value,
+    name:         document.getElementById('stu-name').value,
+    hostel_block: document.getElementById('stu-block').value,
+    room_no:      document.getElementById('stu-room').value,
+    phone_no:     document.getElementById('stu-phone').value
+  };
+  const res = await apiFetch('/api/students', 'POST', body);
+  if (res) { toast('Student registered!'); loadStudents(); }
+}
+
+async function deleteStudent(id) {
+  if (!confirm('Remove this student?')) return;
+  const res = await apiFetch(`/api/students/${id}`, 'DELETE');
+  if (res) { toast('Student removed'); loadStudents(); }
+}
+
+/* ─── BOOKINGS ────────────────────────────────────────────────────────────── */
+async function loadBookingsPage() {
+  // Populate selects
+  const [students, resources] = await Promise.all([
+    apiFetch('/api/students'),
+    apiFetch('/api/resources')
+  ]);
+
+  if (students) {
+    document.getElementById('bk-student').innerHTML =
+      students.map(s => `<option value="${s.student_id}">${s.name} (${s.hostel_block}-${s.room_no})</option>`).join('');
+  }
+  if (resources) {
+    document.getElementById('bk-resource').innerHTML =
+      resources.filter(r => r.status === 'Available')
+        .map(r => `<option value="${r.resource_id}">${r.resource_name}</option>`).join('');
+  }
+
+  // Set default times
+  const now = new Date();
+  const end = new Date(now.getTime() + 60 * 60000);
+  document.getElementById('bk-start').value = toLocalISO(now);
+  document.getElementById('bk-end').value   = toLocalISO(end);
+
+  loadBookings();
+}
+
+async function loadBookings() {
+  const data = await apiFetch('/api/bookings');
+  if (!data) return;
+  const tbody = document.getElementById('bookings-body');
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><span class="emoji">📋</span>No bookings yet</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(b => {
+    const duration = b.actual_end_time
+      ? Math.round((new Date(b.actual_end_time) - new Date(b.start_time)) / 60000) + ' min'
+      : '—';
+    const statusBadge = b.status === 'Active'
+      ? '<span class="badge badge-green">Active</span>'
+      : '<span class="badge badge-gray">Completed</span>';
+    return `
+      <tr>
+        <td style="color:var(--muted)">${b.booking_id}</td>
+        <td>${b.student_name}</td>
+        <td>${b.resource_name}</td>
+        <td>${statusBadge}</td>
+        <td style="color:var(--muted);font-size:12px">${fmtTime(b.start_time)}</td>
+        <td style="color:var(--muted);font-size:12px">${fmtTime(b.expected_end_time)}</td>
+        <td>${duration}</td>
+        <td>
+          ${b.status === 'Active'
+            ? `<button class="btn btn-danger btn-sm" onclick="releaseBooking(${b.booking_id})">Release</button>`
+            : `<span style="color:var(--muted);font-size:11px">Done</span>`}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function createBooking() {
+  if (!currentAdmin) { toast('Login required', true); return; }
+  const body = {
+    student_id:        document.getElementById('bk-student').value,
+    resource_id:       document.getElementById('bk-resource').value,
+    admin_id:          currentAdmin.admin_id,
+    start_time:        new Date(document.getElementById('bk-start').value).toISOString(),
+    expected_end_time: new Date(document.getElementById('bk-end').value).toISOString()
+  };
+  const res = await apiFetch('/api/bookings', 'POST', body);
+  if (res) { toast(`Booking created #${res.booking_id}`); loadBookingsPage(); loadDashboard(); }
+}
+
+async function releaseBooking(id) {
+  const body = { actual_end_time: new Date().toISOString() };
+  const res = await apiFetch(`/api/bookings/${id}/release`, 'POST', body);
+  if (res) {
+    const fine = res.fine > 0 ? ` Fine: ₹${res.fine.toFixed(0)}` : '';
+    toast(`Released! ${Math.round(res.duration)} min used.${fine}`);
+    loadDashboard();
+    // Reload whichever tables are visible
+    loadBookings();
+  }
+}
+
+/* ─── LOGS ────────────────────────────────────────────────────────────────── */
+async function loadLogs() {
+  const data = await apiFetch('/api/logs');
+  if (!data) return;
+  const tbody = document.getElementById('logs-body');
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="emoji">📜</span>No logs yet</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(l => `
+    <tr>
+      <td style="color:var(--muted)">${l.log_id}</td>
+      <td>#${l.booking_id}</td>
+      <td>${l.student_name}</td>
+      <td>${l.resource_name}</td>
+      <td>${l.usage_duration ? l.usage_duration.toFixed(1) : '—'}</td>
+      <td>
+        ${l.fine_amount > 0
+          ? `<span class="badge badge-red">₹${l.fine_amount.toFixed(0)}</span>`
+          : `<span class="badge badge-green">₹0</span>`}
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ─── ANALYTICS ───────────────────────────────────────────────────────────── */
+async function loadAnalytics() {
+  const data = await apiFetch('/api/analytics');
+  if (!data) return;
+
+  // Bar chart
+  const max  = Math.max(...data.usageCounts.map(r => r.total_bookings), 1);
+  document.getElementById('usage-chart').innerHTML = data.usageCounts.map(r => `
+    <div class="bar-row">
+      <div class="bar-label" title="${r.resource_name}">${r.resource_name}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(r.total_bookings/max)*100}%"></div>
+      </div>
+      <div class="bar-val">${r.total_bookings}</div>
+    </div>
+  `).join('');
+
+  // Penalties
+  const ptbody = document.getElementById('penalty-body');
+  if (data.penalties.length === 0) {
+    ptbody.innerHTML = `<tr><td colspan="4"><div class="empty-state" style="padding:20px"><span class="emoji" style="font-size:20px">✓</span>No penalties</div></td></tr>`;
+  } else {
+    ptbody.innerHTML = data.penalties.map(p => `
+      <tr>
+        <td>${p.name}</td>
+        <td>${p.hostel_block}</td>
+        <td>${p.room_no}</td>
+        <td><span class="badge badge-red">₹${p.penalty_due.toFixed(0)}</span></td>
+      </tr>
+    `).join('');
+  }
+}
+
+/* ─── Helpers ─────────────────────────────────────────────────────────────── */
+async function apiFetch(endpoint, method = 'GET', body = null) {
+  try {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res  = await fetch(`${API}${endpoint}`, opts);
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Request failed', true); return null; }
+    return data;
+  } catch(e) {
+    toast('Network error — is the server running?', true);
+    return null;
+  }
+}
+
+function toast(msg, isError = false) {
+  const el = document.createElement('div');
+  el.className = `toast${isError ? ' error' : ''}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function fmtTime(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('en-IN', {
+    day: '2-digit', month: 'short',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+
+function toLocalISO(date) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+</script>
+</body>
+</html>

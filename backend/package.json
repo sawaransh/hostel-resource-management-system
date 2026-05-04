@@ -1,0 +1,19 @@
+{
+  "name": "hostel-rms-backend",
+  "version": "1.0.0",
+  "description": "Smart Hostel Resource Management System - Backend API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite server.js",
+    "dev": "node --experimental-sqlite --watch server.js",
+    "seed": "node --experimental-sqlite seed.js",
+    "setup": "node --experimental-sqlite seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
