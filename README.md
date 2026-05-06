@@ -1,4 +1,4 @@
-# 🏠 Smart Hostel Resource Management System
+# Smart Hostel Resource Management System
 
 > UCS310 — Database Management System | Group 2P13  
 > Divya Chaudhary · Harshit Madhav Pachauri · Sawaransh Mittal
@@ -7,22 +7,22 @@ A full-stack web application for managing shared hostel resources — built on t
 
 ---
 
-## 📸 Features
+## Features
 
 | Feature | Description |
 |---|---|
-| 🔐 Admin Login | Secure admin authentication |
-| 📊 Live Dashboard | Real-time stats — active bookings, availability, fines |
-| ⬡ Resource Management | Add/remove resources, track status (Available / InUse) |
-| 👤 Student Registry | Register students, track penalties |
-| 📅 Booking System | Book resources with double-booking prevention (mirrors the Oracle trigger) |
-| 🔓 Resource Release | Auto-calculates duration & fine on release (mirrors PL/SQL procedure) |
-| 📜 Usage Logs | Full audit trail of all sessions |
-| 📈 Analytics | Usage charts, penalty reports, hot resources |
+| - Admin Login | Secure admin authentication |
+| - Live Dashboard | Real-time stats — active bookings, availability, fines |
+| - Resource Management | Add/remove resources, track status (Available / InUse) |
+| - Student Registry | Register students, track penalties |
+| - Booking System | Book resources with double-booking prevention (mirrors the Oracle trigger) |
+| - Resource Release | Auto-calculates duration & fine on release (mirrors PL/SQL procedure) |
+| - Usage Logs | Full audit trail of all sessions |
+| - Analytics | Usage charts, penalty reports, hot resources |
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 hostel-resource-management-system/
@@ -48,7 +48,7 @@ hostel-resource-management-system/
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 - [Node.js](https://nodejs.org) v18 or higher
@@ -80,7 +80,7 @@ Open **http://localhost:3000** in your browser.
 
 ---
 
-## 🔌 API Reference
+## API Reference
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -100,7 +100,7 @@ Open **http://localhost:3000** in your browser.
 
 ---
 
-## 🗄️ Database Design
+## Database Design
 
 The SQLite schema is a direct translation of the Oracle relational schema from the project report:
 
@@ -117,7 +117,7 @@ All tables are verified in **3NF** (see project report for normalization proof).
 
 ---
 
-## 🔄 PL/SQL → Node.js Mapping
+## PL/SQL → Node.js Mapping
 
 | Oracle PL/SQL | Node.js Implementation |
 |---|---|
@@ -130,7 +130,7 @@ All tables are verified in **3NF** (see project report for normalization proof).
 
 ---
 
-## 📚 References
+## References
 
 - Elmasri & Navathe — *Fundamentals of Database Systems*, 7th Ed.
 - [Oracle PL/SQL Reference](https://docs.oracle.com/en/database/oracle/oracle-database/21/lnpls/)
